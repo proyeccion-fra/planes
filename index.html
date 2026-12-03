@@ -224,6 +224,9 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .weeks{padding:12px 14px;display:flex;flex-direction:column;gap:10px}
 .wk-head{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:baseline}
 .wk-list{display:flex;flex-wrap:wrap;gap:8px}
+.wk-yr{flex:0 0 100%;display:flex;align-items:center;gap:10px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent-text);margin-top:4px}
+.wk-yr:first-child{margin-top:0}
+.wk-yr::after{content:'';flex:1;height:1px;background:var(--line)}
 .wk{font:inherit;text-align:left;border:1px solid var(--line);background:var(--sunk);color:var(--ink);border-radius:8px;padding:7px 12px;cursor:pointer;display:flex;flex-direction:column;gap:1px;min-width:140px}
 .wk b{font-family:var(--f-display);font-size:17px;line-height:1.1}
 .wk small{color:var(--muted);font-size:11.5px;font-variant-numeric:tabular-nums}
@@ -1291,8 +1294,10 @@ function renderWeeks(){
   var ids=Object.keys(weeksMeta).sort();
   if(curId&&loaded[curId]&&ids.indexOf(curId)<0)ids.push(curId);
   $('wkState').textContent=!dbReady?'Cargando semanas guardadas…':!db?'Este navegador no permite guardar datos: las semanas que cargues no quedarán guardadas.':ids.length?ids.length+' semana(s) · elige una para revisarla':'';
+  var prevYr=null,multiYr=ids.map(function(id){return id.split('-')[0]}).filter(function(v,i,a){return a.indexOf(v)===i}).length>1;
   $('wkList').innerHTML=ids.map(function(id){var m=weeksMeta[id],sem=m?m.sem:Core.s(loaded[id].ip.rows[0][loaded[id].ip.idx.sem]);
-    return '<button type="button" class="wk" data-week="'+esc(id)+'" aria-pressed="'+(id===curId)+'"><b>Sem '+esc(sem.split('/')[1]||sem)+'<span style="font-weight:600;font-size:13px;opacity:.8"> · '+esc(sem.split('/')[0]||'')+'</span></b><small>'+esc(weekRange(sem))+'</small><small>'+(m?m.planes+' planes · '+fmt(m.hh,1)+' HH':'sin guardar')+'</small></button>'}).join('')+
+    var yr=sem.split('/')[0]||'',sep='';if(multiYr&&yr!==prevYr){sep='<div class="wk-yr"><span>Año '+esc(yr)+'</span></div>';prevYr=yr}
+    return sep+'<button type="button" class="wk" data-week="'+esc(id)+'" aria-pressed="'+(id===curId)+'"><b>Sem '+esc(sem.split('/')[1]||sem)+'<span style="font-weight:600;font-size:13px;opacity:.8"> · '+esc(sem.split('/')[0]||'')+'</span></b><small>'+esc(weekRange(sem))+'</small><small>'+(m?m.planes+' planes · '+fmt(m.hh,1)+' HH':'sin guardar')+'</small></button>'}).join('')+
     '<button type="button" class="wk add" id="goLoad">+ Cargar semana</button>';
   var a='';
   if(curId&&weeksMeta[curId]){var m=weeksMeta[curId],sv=new Date(m.savedAt);

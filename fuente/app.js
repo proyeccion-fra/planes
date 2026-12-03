@@ -159,8 +159,10 @@ function renderWeeks(){
   var ids=Object.keys(weeksMeta).sort();
   if(curId&&loaded[curId]&&ids.indexOf(curId)<0)ids.push(curId);
   $('wkState').textContent=!dbReady?'Cargando semanas guardadas…':!db?'El almacenamiento no está disponible en esta vista: las semanas que cargues no se guardarán.':ids.length?ids.length+' semana(s) · elige una para revisarla':'';
+  var prevYr=null,multiYr=ids.map(function(id){return id.split('-')[0]}).filter(function(v,i,a){return a.indexOf(v)===i}).length>1;
   $('wkList').innerHTML=ids.map(function(id){var m=weeksMeta[id],sem=m?m.sem:Core.s(loaded[id].ip.rows[0][loaded[id].ip.idx.sem]);
-    return '<button type="button" class="wk" data-week="'+esc(id)+'" aria-pressed="'+(id===curId)+'"><b>Sem '+esc(sem.split('/')[1]||sem)+'<span style="font-weight:600;font-size:13px;opacity:.8"> · '+esc(sem.split('/')[0]||'')+'</span></b><small>'+esc(weekRange(sem))+'</small><small>'+(m?m.planes+' planes · '+fmt(m.hh,1)+' HH':'sin guardar')+'</small></button>'}).join('')+
+    var yr=sem.split('/')[0]||'',sep='';if(multiYr&&yr!==prevYr){sep='<div class="wk-yr"><span>Año '+esc(yr)+'</span></div>';prevYr=yr}
+    return sep+'<button type="button" class="wk" data-week="'+esc(id)+'" aria-pressed="'+(id===curId)+'"><b>Sem '+esc(sem.split('/')[1]||sem)+'<span style="font-weight:600;font-size:13px;opacity:.8"> · '+esc(sem.split('/')[0]||'')+'</span></b><small>'+esc(weekRange(sem))+'</small><small>'+(m?m.planes+' planes · '+fmt(m.hh,1)+' HH':'sin guardar')+'</small></button>'}).join('')+
     '<button type="button" class="wk add" id="goLoad">+ Cargar semana</button>';
   var a='';
   if(curId&&weeksMeta[curId]){var m=weeksMeta[curId],sv=new Date(m.savedAt);
