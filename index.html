@@ -1167,11 +1167,19 @@ function subscribeWeeks(){
     else renderAll();
   },function(){dbReady=true;db=null;renderAll()});
 }
+/* Partes comprimidas (gzip+base64 en el campo z) para ahorrar espacio; las partes normales pasan igual. */
+function unzPart(p){
+  if(!p||!p.z||typeof DecompressionStream==='undefined')return Promise.resolve(p);
+  var bin=atob(p.z),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+  return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text().then(function(t){var o=JSON.parse(t);o.i=p.i;return o});
+}
 function fetchWeek(id){
   if(loaded[id])return Promise.resolve(loaded[id]);
   var m=weeksMeta[id];if(!m||!db)return Promise.reject(new Error('sin semana'));
   return db.collection('weeks/'+id+'/rows').get().then(function(snap){
     var parts=snap.docs.filter(function(d){return d.exists}).map(function(d){return d.data()}).sort(function(a,b){return a.i-b.i}).slice(0,m.nChunks||99);
+    return Promise.all(parts.map(unzPart));
+  }).then(function(parts){
     var rows=[];parts.forEach(function(p){rows=rows.concat(p.rows||[])});
     loaded[id]={ip:{headers:m.headers,rows:rows,idx:Core.indexHeaders(m.headers),prevStatus:null},ia10:m.ia10||null,status:m.status||null,files:m.files||{}};
     return loaded[id];
