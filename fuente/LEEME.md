@@ -12,3 +12,6 @@ Esta carpeta guarda el código con el que se arma la página. No la usa la pági
 - `scripts/cargar_semana.js`: carga una semana (IP19+IA10+IW38) y genera los archivos para data/base.json. `scripts/armar_torre.js`: arma una Torre desde transacciones.
 
 Regla: agregar semanas o Torres sumando claves a data/base.json, sin modificar las existentes.
+
+## Cargar semanas en el artefacto público (sin arrastrar archivos)
+El artefacto es público y no acepta escrituras grandes desde Claude. Se publica un archivo `data/import2027.json` (lista de {id, meta, rows}) junto a la página, y un bloque al final de app (dentro del IIFE) lo lee al abrir: escribe cada semana solo si la guardada es más antigua (savedAt). Para otra carga, reemplazar ese archivo con publish_files.
