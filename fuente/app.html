@@ -239,6 +239,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 mark{background:var(--warn-soft);color:inherit;border-radius:3px;padding:0 1px;box-shadow:0 0 0 1px var(--warn)}
 .empty-state{padding:28px 20px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
 .empty-state p{margin:0;color:var(--muted);max-width:65ch}
+.av-hbl{font:inherit;font-size:13px;border:0;background:none;color:var(--ink);text-align:left;cursor:pointer;padding:0;overflow-wrap:anywhere}
+.av-hbl:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media (max-width:980px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:760px){.load{grid-template-columns:minmax(0,1fr)}.slots{border-left:0;border-top:1px solid var(--line)}.flabel{min-width:0;width:100%}}
 @media (max-width:480px){.termform{width:100%}.wk{min-width:0;flex:1 1 130px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}h1{font-size:25px}.search{width:100%}}
@@ -258,6 +260,7 @@ mark{background:var(--warn-soft);color:inherit;border-radius:3px;padding:0 1px;b
   <nav class="nav" role="tablist" aria-label="Secciones">
     <button type="button" role="tab" class="navb" data-page="proy" aria-selected="true">Proyección N-4</button>
     <button type="button" role="tab" class="navb" data-page="torre" aria-selected="false">Torre de control</button>
+    <button type="button" role="tab" class="navb" data-page="avisos" aria-selected="false">Avisos</button>
   </nav>
 
   <div id="pageProy" class="page">
@@ -386,6 +389,14 @@ mark{background:var(--warn-soft);color:inherit;border-radius:3px;padding:0 1px;b
         <div class="frow" style="gap:10px"><button class="btn primary" type="button" id="txBuild" disabled>Armar Torre</button><button class="linkbtn" type="button" id="txClear">Quitar transacciones</button></div>
       </div>
     </section>
+  </div>
+
+  <div id="pageAvisos" class="page" hidden>
+    <section class="panel weeks" aria-label="Avisos pendientes">
+      <div class="wk-head"><span class="eyebrow">Avisos pendientes en sistema</span><b class="mono" id="avWeek">—</b></div>
+      <p class="muted" style="margin:0;font-size:13px;max-width:95ch">Avisos (hallazgos) de Flotación que siguen en sistema sin tomar: clase M1, prioridad 3, status APRO o NUEV, sin los que tienen la orden notificada o cerrada (NOTI, CTEC, CERR). Muestra cuántos hay, cuánto llevan esperando y si su orden tiene los materiales.</p>
+    </section>
+    <div id="avBody" class="tbody"></div>
   </div>
 
   <footer>Las HH estimadas (en rojo) salen de la hoja de ruta de la Torre de control: personas × horas de las operaciones del paquete cuyo ciclo coincide con el del plan. Especialidad según la última letra del Pto.tbjo.responsable (I, E, M). Ciclo por Grupo hoja de ruta + contador en la IA10 (primer ciclo encontrado, como BUSCARV). Estatus de material desde el status de sistema de la IW38: FMAT, KKMP, MACO.</footer>
