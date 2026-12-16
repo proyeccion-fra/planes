@@ -1936,7 +1936,7 @@ DIMS.forEach(function(d){F[d[0]]=new Set()});
 function load(){
   if(D||loading)return;loading=true;render();
   fetch('data/avisos.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(j){
-    D=j;rows=j.avisos.map(function(a){var o={};j.campos.forEach(function(k,i){o[k]=a[i]});o._t=norm([o.aviso,o.descripcion,o.ubicacion,o.denominacion,o.orden,o.creado_por,o.equipo,o.estatus_ot,o.area].join(' '));return o});
+    D=j;rows=j.avisos.map(function(a){var o={};j.campos.forEach(function(k,i){o[k]=a[i]});o._t=norm([o.aviso,o.descripcion,o.ubicacion,o.denominacion,o.orden,o.texto_breve,o.creado_por,o.equipo,o.estatus_ot,o.area].join(' '));return o});
     loading=false;render()
   },function(e){loading=false;err='No se pudieron cargar los avisos ('+e.message+').';render()});
 }
@@ -1994,7 +1994,7 @@ function render(){
   h+='<section class="panel filters" aria-label="Filtros de avisos">'+
     '<div class="frow"><span class="flabel">Buscar en avisos</span><form id="avForm" class="termform"><input class="search" id="avQ" type="search" placeholder="Ej.: bomba" autocomplete="off"><button class="btn" type="submit">Agregar</button></form><div class="chips">'+
     F.terms.map(function(t,i){return'<button type="button" class="chip term" data-avterm="'+i+'">'+esc(t)+' <span class="x">×</span></button>'}).join('')+'</div></div>'+
-    '<div class="hint muted">Agrega uno o más términos (por ejemplo bomba, bba, 101, JBURG001). Se muestran los avisos cuyo número, descripción, ubicación técnica, equipo, orden, creador o estatus contenga cualquiera de ellos, sin importar mayúsculas ni tildes.</div>'+
+    '<div class="hint muted">Agrega uno o más términos (por ejemplo bomba, bba, 101, JBURG001). Se muestran los avisos cuyo número, descripción, texto breve de la orden, ubicación técnica, equipo, orden, creador o estatus contenga cualquiera de ellos, sin importar mayúsculas ni tildes.</div>'+
     DIMS.map(chipsRow).join('')+
     '<div class="tools"><button class="linkbtn" id="avClear" type="button">Quitar filtros</button><button class="btn" id="avDl" type="button"'+(dl?'':' hidden')+'>Descargar Excel de la selección</button></div></section>';
   h+=trend();
@@ -2004,8 +2004,8 @@ function render(){
      hbars('Avisos por área','Tramo de la ubicación técnica (CHCO-FL-XXX).','area',list,function(r){return r.area})+'</div>';
   var show=list.slice(0,1500);
   h+='<section class="panel"><div class="head"><div><h2>Detalle de avisos</h2><div class="muted" style="font-size:12px">Del más antiguo al más nuevo (fecha en rojo: más de 90 días). '+n0(list.length)+' avisos'+(list.length>show.length?', se muestran los primeros '+n0(show.length):'')+'.</div></div></div>'+
-    '<div class="dwrap"><table class="d"><thead><tr><th>Creado el</th><th>Aviso</th><th>Descripción</th><th>Orden</th><th>ABC</th><th>Creado por</th><th>Area</th><th>Equipo</th><th>Componentes</th><th>Estatus</th><th>Especialidad</th></tr></thead><tbody>'+
-    (show.length?show.map(function(r){return'<tr><td class="mono" style="white-space:nowrap'+(r.dias>90?';color:var(--bad);font-weight:600':'')+'"'+' title="'+n0(r.dias)+' días">'+esc((r.creado_el||'').split('-').reverse().join('-'))+'</td><td class="mono">'+esc(r.aviso)+'</td><td title="'+esc(r.ubicacion+' · '+(r.denominacion||''))+'">'+esc(r.descripcion)+'</td><td class="mono">'+esc(r.orden||'—')+'</td><td>'+esc(r.abc||'')+'</td><td class="mono">'+esc(r.creado_por)+'</td><td class="mono">'+esc(r.area)+'</td><td class="mono">'+esc(r.equipo)+'</td><td><span class="pill '+(COMPCLS[r.componentes]||'p-none')+'">'+esc(r.componentes)+'</span></td><td class="mono" style="font-size:11.5px">'+esc(r.estatus_ot||'')+'</td><td>'+esc(r.especialidad)+'</td></tr>'}).join(''):'<tr><td colspan="11" class="empty">Sin avisos con estos filtros.</td></tr>')+
+    '<div class="dwrap"><table class="d"><thead><tr><th>Creado el</th><th>Aviso</th><th>Descripción</th><th>Orden</th><th>Texto breve</th><th>ABC</th><th>Creado por</th><th>Area</th><th>Equipo</th><th>Componentes</th><th>Estatus</th><th>Especialidad</th></tr></thead><tbody>'+
+    (show.length?show.map(function(r){return'<tr><td class="mono" style="white-space:nowrap'+(r.dias>90?';color:var(--bad);font-weight:600':'')+'"'+' title="'+n0(r.dias)+' días">'+esc((r.creado_el||'').split('-').reverse().join('-'))+'</td><td class="mono">'+esc(r.aviso)+'</td><td title="'+esc(r.ubicacion+' · '+(r.denominacion||''))+'">'+esc(r.descripcion)+'</td><td class="mono">'+esc(r.orden||'—')+'</td><td>'+esc(r.texto_breve||'')+'</td><td>'+esc(r.abc||'')+'</td><td class="mono">'+esc(r.creado_por)+'</td><td class="mono">'+esc(r.area)+'</td><td class="mono">'+esc(r.equipo)+'</td><td><span class="pill '+(COMPCLS[r.componentes]||'p-none')+'">'+esc(r.componentes)+'</span></td><td class="mono" style="font-size:11.5px">'+esc(r.estatus_ot||'')+'</td><td>'+esc(r.especialidad)+'</td></tr>'}).join(''):'<tr><td colspan="12" class="empty">Sin avisos con estos filtros.</td></tr>')+
     '</tbody></table></div></section>';
   h+='<div class="muted" style="font-size:12px">Fuente: '+esc(D.fuente)+'. Avisos M1, prioridad 3, status de usuario APRO o NUEV, creados en '+esc(D.anio)+'. Estado de materiales desde la IW38: MACO material confirmado, KKMP sin componentes, FMAT falta material.</div>';
   root.innerHTML=h;
@@ -2013,9 +2013,9 @@ function render(){
 function download(){
   if(!D||!dl)return;
   var list=rows.filter(function(r){return pass(r)}).sort(function(a,b){return b.dias-a.dias});
-  var H=['Creado el','Aviso','Descripción','Orden','ABC','Creado por','Area','Equipo','Componentes','Estatus','Especialidad','Ubicación técnica','Denominación','Días abierto','Origen'];
-  var data=[H].concat(list.map(function(r){return[r.creado_el?new Date(r.creado_el+'T12:00:00'):'',r.aviso,r.descripcion,r.orden,r.abc,r.creado_por,r.area,r.equipo,r.componentes,r.estatus_ot,r.especialidad,r.ubicacion,r.denominacion,r.dias,r.origen]}));
-  var ws=XLSX.utils.aoa_to_sheet(data,{cellDates:true,dateNF:'dd-mm-yyyy'});ws['!cols']=[11,11,42,11,6,11,7,8,28,30,15,30,34,10,18].map(function(w){return{wch:w}});ws['!autofilter']={ref:'A1:O'+(list.length+1)};
+  var H=['Creado el','Aviso','Descripción','Orden','Texto breve','ABC','Creado por','Area','Equipo','Componentes','Estatus','Especialidad','Ubicación técnica','Denominación','Días abierto','Origen'];
+  var data=[H].concat(list.map(function(r){return[r.creado_el?new Date(r.creado_el+'T12:00:00'):'',r.aviso,r.descripcion,r.orden,r.texto_breve,r.abc,r.creado_por,r.area,r.equipo,r.componentes,r.estatus_ot,r.especialidad,r.ubicacion,r.denominacion,r.dias,r.origen]}));
+  var ws=XLSX.utils.aoa_to_sheet(data,{cellDates:true,dateNF:'dd-mm-yyyy'});ws['!cols']=[11,11,42,11,40,6,11,7,8,28,30,15,30,34,10,18].map(function(w){return{wch:w}});ws['!autofilter']={ref:'A1:P'+(list.length+1)};
   var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,D.semana+'.'+D.anio);
   var name='Avisos pendientes '+D.semana+' '+D.anio+'.xlsx';
   dl.save({filename:name,data:new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})])}).then(function(){var t=$('toast');if(t){t.textContent='Excel guardado: '+name;t.hidden=false;setTimeout(function(){t.hidden=true},3200)}},function(){});
