@@ -21,11 +21,12 @@ def comp(o,st):
     if 'KKMP' in st: return 'Sin Componentes'
     return 'Sin dato estatus OT'
 def tramo(d): return '0-30 días' if d<=30 else '31-90 días' if d<=90 else '91-180 días' if d<=180 else 'Más de 180 días'
-out=[];excl=0
+out=[];excl=0;exh=0
 for r in iw28:
     if r['Clase de aviso']!='M1' or r['Status de usuario'] not in ('APRO','NUEV'): continue
     o=r['Orden'].strip();w=ot.get(o) if o else None;st=w['Status de sistema'] if w else ''
     if re.search(r'\b(NOTI|CTEC|CERR)\b',st): excl+=1;continue
+    if (w or {}).get('Texto breve','').lstrip().startswith('#'): exh+=1;continue  # OT de servicios/proyectos (#nn), pedido de Enrique 30-12-2026
     f=fecha(r['Creado el']);d=(HOY-f).days;ut=r['Ubicación técnica'];seg=ut.split('-')
     p=r['Prioridad'].strip()
     origen=('Arrastre desde S47' if r['Aviso'] in arr else 'Nuevo desde S47') if p=='3' else f'Prioridad {p} (fuera de la hoja semanal)'
@@ -37,6 +38,6 @@ ten=[t for t in old['tendencia'] if t['s']!=int(SEM[1:])]+[{'s':int(SEM[1:]),'to
 new=dict(old);new.update(semana=SEM,corte=HOY.isoformat(),calculado=HOY.isoformat(),avisos=out,tendencia=ten)
 json.dump(new,open('avisos.json','w'),ensure_ascii=False,separators=(',',':'))
 import collections
-print('total',len(out),'prio3',tot3,'excluidos por OT cerrada',excl)
+print('total',len(out),'prio3',tot3,'excluidos por OT cerrada',excl,'excluidos por texto #',exh)
 for i,f in [(13,'componentes'),(15,'origen'),(16,'tramo'),(9,'esp')]: print(f,collections.Counter(a[i] for a in out).most_common())
 cerr={a[0] for a in old['avisos']}-{a[0] for a in out};print('salieron desde S50',len(cerr),'nuevos',len({a[0] for a in out}-set(om)))
