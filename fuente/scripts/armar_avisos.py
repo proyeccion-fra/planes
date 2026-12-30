@@ -1,6 +1,6 @@
 import json,re,sys
 from datetime import date,datetime
-SEM=sys.argv[1] if len(sys.argv)>1 else 'S52'; HOY=date(2026,12,28)
+SEM=sys.argv[1] if len(sys.argv)>1 else 'S52'; HOY=date(*map(int,sys.argv[2].split('-'))) if len(sys.argv)>2 else date(2026,12,28)
 iw28=json.load(open('/tmp/iw28.json'));iw38=json.load(open('/tmp/iw38.json'))
 old=json.load(open('/home/claude/planes/data/avisos.json'));C=old['campos']
 om={a[0]:a for a in old['avisos']}
